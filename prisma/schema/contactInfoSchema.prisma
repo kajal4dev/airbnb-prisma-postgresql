@@ -1,0 +1,9 @@
+model ContactInfo {
+  id              Int    @id @default(autoincrement())
+  name            String
+  completeAddress String
+  phoneNumber     String
+  location        String
+  email           String
+  hotel           Hotel?
+}

@@ -1,0 +1,141 @@
+model BookingGuest {
+  id        Int      @id @default(autoincrement())
+  guestId   Int
+  guest     Guest    @relation(fields: [guestId], references: [id])
+  bookingId Int
+  booking   Booking  @relation(fields: [bookingId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([bookingId, guestId])
+}
+
+model Booking {
+  id            Int            @id @default(autoincrement())
+  roomCount     Int
+  status        BookingStatus  @default(pending)
+  paymentStatus String?
+  checkInDate   DateTime
+  checkOutDate  DateTime
+  paymentId     String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  hotelId       Int
+  hotel         Hotel          @relation(fields: [hotelId], references: [id])
+  roomId        Int
+  room          Room           @relation(fields: [roomId], references: [id])
+  userId        Int
+  user          User           @relation(fields: [userId], references: [id])
+  BookingGuest  BookingGuest[]
+}
+
+enum BookingStatus {
+  confirm
+  pending
+  cancel
+}
+
+model ContactInfo {
+  id              Int    @id @default(autoincrement())
+  name            String
+  completeAddress String
+  phoneNumber     String
+  location        String
+  email           String
+  hotel           Hotel?
+}
+
+model Guest {
+  id            Int            @id @default(autoincrement())
+  name          String
+  gender        Gender         @default(Male)
+  userId        Int
+  user          User           @relation(fields: [userId], references: [id])
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  bookingGuests BookingGuest[]
+}
+
+enum Gender {
+  Male
+  Female
+  Other
+}
+
+model Hotel {
+  id            Int         @id @default(autoincrement())
+  city          String
+  active        Boolean     @default(false)
+  photos        String[]    @default([])
+  aminities     String[]    @default([])
+  contactInfoId Int         @unique
+  contactInfo   ContactInfo @relation(fields: [contactInfoId], references: [id])
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  room          Room[]
+  bookings      Booking[]
+  inventory     Inventory[]
+}
+
+model Inventory {
+  id          Int      @id @default(autoincrement())
+  totalCount  Int
+  bookedCount Int
+  date        DateTime
+  surgeFactor Int
+  close       Boolean  @default(false)
+
+  hotelId Int
+  hotel   Hotel @relation(fields: [hotelId], references: [id])
+
+  roomId Int
+  room   Room @relation(fields: [roomId], references: [id])
+
+  @@unique([date, roomId])
+}
+
+model Room {
+  id         Int      @id @default(autoincrement())
+  photos     String[] @default([])
+  aminities  String[] @default([])
+  type       String
+  capacity   Int
+  basePrice  Int
+  totalCount Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  hotelId Int
+  hotel   Hotel @relation(fields: [hotelId], references: [id])
+
+  bookings Booking[]
+
+  inventory Inventory[]
+}
+
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  firstName String
+  lastName  String
+  email     String    @unique
+  password  String
+  role      String    @default("guest")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  bookings  Booking[]
+  guests    Guest[]
+}

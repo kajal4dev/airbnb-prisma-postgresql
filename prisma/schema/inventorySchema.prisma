@@ -1,0 +1,16 @@
+model Inventory {
+  id          Int      @id @default(autoincrement())
+  totalCount  Int
+  bookedCount Int
+  date        DateTime
+  surgeFactor Int
+  close       Boolean  @default(false)
+
+  hotelId Int
+  hotel   Hotel @relation(fields: [hotelId], references: [id])
+
+  roomId Int
+  room   Room @relation(fields: [roomId], references: [id])
+
+  @@unique([date, roomId])
+}

@@ -1,0 +1,14 @@
+model Hotel {
+  id            Int         @id @default(autoincrement())
+  city          String
+  active        Boolean     @default(false)
+  photos        String[]    @default([])
+  aminities     String[]    @default([])
+  contactInfoId Int         @unique
+  contactInfo   ContactInfo @relation(fields: [contactInfoId], references: [id])
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  room          Room[]
+  bookings      Booking[]
+  inventory     Inventory[]
+}
